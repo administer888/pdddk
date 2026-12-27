@@ -1,0 +1,21 @@
+#!name = 拼多多打卡
+#!desc = 拼多多每日自动打卡与消费券浏览点亮，支持自动获取 CK。可在插件参数页自由开关 CK 捕获与自定义定时运行时间。首次使用请保持「获取 CK 开关」开启，打开拼多多 App 进入积分打卡/百亿消费券页触发捕获，收到「CK 获取成功」通知后可关闭该开关。
+#!author = TG@ZenMoFiShi (Loon 适配)
+#!homepage = https://github.com/administer888/cmcc_sign
+#!date = 2026-12-27
+#!tag = 签到, 拼多多
+
+[Argument]
+cron = input,"18 8 * * *",tag=定时打卡时间,desc=Cron 表达式（分 时 日 月 周，支持 5 段或 6 段），默认每天 08:18
+enable_cron = switch,true,tag=定时打卡开关,desc=开启后按上方 Cron 时间自动执行每日打卡与消费券点亮
+capture = switch,true,tag=获取 CK 开关,desc=首次使用或 CK 失效时开启，打开拼多多进入打卡/消费券页获取后可关闭
+
+[Script]
+# 如上传到其他 GitHub 仓库，请把下方 script-path 里的链接替换为你自己的 raw 地址
+http-request ^https:\/\/m\.pinduoduo\.net\/ script-path=https://raw.githubusercontent.com/administer888/cmcc_sign/main/pdddk.js?v=1.2.0, requires-body=false, timeout=20, enable={capture}, argument={capture}, tag=拼多多获取CK(m站)
+http-request ^https:\/\/api\.pinduoduo\.com\/api\/ script-path=https://raw.githubusercontent.com/administer888/cmcc_sign/main/pdddk.js?v=1.2.0, requires-body=false, timeout=20, enable={capture}, argument={capture}, tag=拼多多获取CK(API)
+http-request ^https:\/\/mobile\.yangkeduo\.com\/ script-path=https://raw.githubusercontent.com/administer888/cmcc_sign/main/pdddk.js?v=1.2.0, requires-body=false, timeout=20, enable={capture}, argument={capture}, tag=拼多多获取CK(Mobile)
+cron {cron} script-path=https://raw.githubusercontent.com/administer888/cmcc_sign/main/pdddk.js?v=1.2.0, timeout=180, enable={enable_cron}, tag=拼多多打卡
+
+[MITM]
+hostname = m.pinduoduo.net, api.pinduoduo.com, mobile.yangkeduo.com
